@@ -2,10 +2,12 @@
 // POST sans action       : nouvelle demande (public) → enregistrée, puis mail de notification si activé
 // GET                    : liste des demandes (site pilote, connexion obligatoire)
 // POST { action, ... }   : lu / supprimer / reglage / essai (site pilote, connexion obligatoire)
-// La notification passe par Resend (gratuit) : sa clé est saisie dans le site pilote et
-// rangée dans le stockage privé, jamais renvoyée au navigateur.
+// Demandes et réglages sont enregistrés CHIFFRÉS dans le dépôt GitHub (branche
+// « donnees-privees », voir lib/coffre.js) : plus aucune dépendance au stockage Vercel.
+// La notification passe par Resend (gratuit) : sa clé est saisie dans le site pilote,
+// rangée chiffrée elle aussi, et jamais renvoyée au navigateur.
 import { randomUUID } from "node:crypto";
-import { readJson, writeJson } from "../lib/store.js";
+import { lireCoffre, modifierCoffre } from "../lib/coffre.js";
 import { isAuthorized } from "../lib/auth.js";
 
 const MAX_DEMANDES = 300;
@@ -23,8 +25,11 @@ function tropDEnvois(ip) {
   return liste.length > 5;
 }
 
-const lireDemandes = async () => (await readJson("demandes"))?.demandes || [];
-const ecrireDemandes = demandes => writeJson("demandes", { demandes: demandes.slice(0, MAX_DEMANDES) });
+const lireDemandes = async () => (await lireCoffre("demandes"))?.demandes || [];
+// modif reçoit la liste actuelle et renvoie la nouvelle
+const changerDemandes = (modif, message) =>
+  modifierCoffre("demandes", actuel => ({ demandes: modif(actuel?.demandes || []).slice(0, MAX_DEMANDES) }), message);
+const lireReglages = async () => (await lireCoffre("reglages")) || {};
 
 // E-mail du club tel qu'enregistré dans le site pilote (fichier du site)
 let requeteCourante = null;
@@ -71,21 +76,19 @@ export default async function handler(req, res) {
 
     if (req.method === "GET" || (req.method === "POST" && b.action)) {
       if (!(await isAuthorized(req))) return res.status(401).json({ error: "Session expirée, rouvrez le site pilote avec votre lien." });
-      const reglages = (await readJson("reglages-prives")) || {};
+      const reglages = await lireReglages();
 
       if (req.method === "GET") {
         return res.status(200).json({ demandes: await lireDemandes(), notification: !!reglages.cleNotification, email: await emailDuClub() });
       }
       if (b.action === "lu" || b.action === "supprimer") {
-        let demandes = await lireDemandes();
-        demandes = b.action === "supprimer"
+        await changerDemandes(demandes => (b.action === "supprimer"
           ? demandes.filter(d => d.id !== b.id)
-          : demandes.map(d => (d.id === b.id ? { ...d, lu: b.lu !== false } : d));
-        await ecrireDemandes(demandes);
+          : demandes.map(d => (d.id === b.id ? { ...d, lu: b.lu !== false } : d))), "Site pilote : demande mise à jour");
         return res.status(200).json({ ok: true });
       }
       if (b.action === "reglage") {
-        await writeJson("reglages-prives", { ...reglages, cleNotification: champ(b.cleNotification, 200) });
+        await modifierCoffre("reglages", actuel => ({ ...(actuel || {}), cleNotification: champ(b.cleNotification, 200) }), "Site pilote : réglage de notification");
         return res.status(200).json({ ok: true, notification: !!champ(b.cleNotification, 200) });
       }
       if (b.action === "essai") {
@@ -116,9 +119,9 @@ export default async function handler(req, res) {
     const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
     if (tropDEnvois(ip)) return res.status(429).json({ error: "Trop de demandes envoyées, réessayez plus tard." });
 
-    await ecrireDemandes([d, ...(await lireDemandes())]);
+    await changerDemandes(demandes => [d, ...demandes], "Nouvelle demande de contact");
     // La demande est enregistrée : un échec de la notification ne doit pas la bloquer
-    const reglages = (await readJson("reglages-prives")) || {};
+    const reglages = await lireReglages().catch(() => ({}));
     if (reglages.cleNotification) await notifier(d, reglages.cleNotification).catch(err => console.error("Notification", err));
     res.status(200).json({ ok: true });
   } catch (err) {

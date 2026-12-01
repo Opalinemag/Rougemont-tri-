@@ -23,5 +23,10 @@
       "destination": "https://rougemont-triathlon.vercel.app/:chemin*",
       "permanent": false
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "donnees-privees": false
+    }
+  }
 }
