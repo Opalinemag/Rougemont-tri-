@@ -5,7 +5,7 @@
 // La notification passe par Resend (gratuit) : sa clé est saisie dans le site pilote et
 // rangée dans le stockage privé, jamais renvoyée au navigateur.
 import { randomUUID } from "node:crypto";
-import { readJson, writeJson, readContent } from "../lib/store.js";
+import { readJson, writeJson } from "../lib/store.js";
 import { isAuthorized } from "../lib/auth.js";
 
 const MAX_DEMANDES = 300;
@@ -26,9 +26,14 @@ function tropDEnvois(ip) {
 const lireDemandes = async () => (await readJson("demandes"))?.demandes || [];
 const ecrireDemandes = demandes => writeJson("demandes", { demandes: demandes.slice(0, MAX_DEMANDES) });
 
+// E-mail du club tel qu'enregistré dans le site pilote (fichier du site)
+let requeteCourante = null;
 async function emailDuClub() {
-  const c = await readContent().catch(() => null);
-  return c?.club?.email || EMAIL_CLUB;
+  try {
+    const hote = requeteCourante?.headers?.host;
+    const c = hote ? await (await fetch(`https://${hote}/donnees/contenu.json`)).json() : null;
+    return c?.club?.email || EMAIL_CLUB;
+  } catch { return EMAIL_CLUB; }
 }
 
 // Envoie le mail de notification ; renvoie un message d'erreur, ou "" si tout va bien
@@ -59,6 +64,7 @@ async function notifier(d, cle) {
 }
 
 export default async function handler(req, res) {
+  requeteCourante = req;
   res.setHeader("Cache-Control", "no-store");
   try {
     const b = req.body || {};

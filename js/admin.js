@@ -13,6 +13,9 @@ let token = sessionStorage.getItem("rt-admin") || "";
 let content = null;
 
 /* ---------- Outils ---------- */
+// Photos envoyées pendant cette visite : affichées depuis l'ordinateur en attendant la mise en ligne
+const apercus = {};
+const vue = url => apercus[url] || url;
 let toastTimer;
 function toast(msg, error = false) {
   const t = $("#toast");
@@ -35,7 +38,9 @@ async function api(path, body) {
   return json;
 }
 
-async function save(msg = "Enregistré, le site est à jour") {
+// Les enregistrements partent dans GitHub : le site public est à jour environ une minute après
+async function save(msg = "Enregistré") {
+  msg += " — visible sur le site dans 1 à 2 minutes";
   try {
     await api("/api/content", content);
     toast(msg);
@@ -57,6 +62,7 @@ async function uploadImage(file) {
   const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.82));
   const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
   const { url } = await api("/api/upload", { data, type: "image/jpeg" });
+  apercus[url] = URL.createObjectURL(blob); // la photo n'est en ligne qu'après la mise à jour du site
   return url;
 }
 
@@ -102,7 +108,10 @@ $("#logout").addEventListener("click", logout);
 
 async function start() {
   let saved = {};
-  try { saved = await api("/api/content"); } catch (e) { toast("Impossible de lire le contenu : " + e.message, true); }
+  try {
+    const res = await fetch("donnees/contenu.json?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) saved = await res.json();
+  } catch (e) { toast("Impossible de lire le contenu : " + e.message, true); }
   // Premier lancement : on part du contenu d'origine du site
   content = {
     actualites: saved.actualites || (typeof ACTUALITES !== "undefined" ? structuredClone(ACTUALITES) : []),
@@ -144,7 +153,7 @@ function setNewsImage(url) {
   newsImage = url || "";
   const img = $("#news-img-preview");
   img.hidden = !newsImage;
-  if (newsImage) img.src = newsImage;
+  if (newsImage) img.src = vue(newsImage);
   $("#news-img-remove").hidden = !newsImage;
 }
 
@@ -195,7 +204,7 @@ function renderNews() {
   const sorted = content.actualites.map((a, i) => ({ a, i })).sort((x, y) => (y.a.date || "").localeCompare(x.a.date || ""));
   list.innerHTML = sorted.length ? sorted.map(({ a, i }) => `
     <div class="item">
-      ${a.image ? `<img src="${esc(a.image)}" alt="">` : '<span class="noimg"></span>'}
+      ${a.image ? `<img src="${esc(vue(a.image))}" alt="">` : '<span class="noimg"></span>'}
       <div><h4>${esc(a.titre)}</h4><small>${esc(a.categorie)} · ${esc(a.date)}</small></div>
       <div class="item__actions">
         <button class="btn btn--outline btn--xs" data-edit="${i}">Modifier</button>
@@ -241,7 +250,7 @@ function renderAlbums() {
       <div class="thumbs">
         ${al.photos.map((p, pi) => `
           <div class="thumb">
-            <img src="${esc(p.src)}" alt="" loading="lazy">
+            <img src="${esc(vue(p.src))}" alt="" loading="lazy">
             <input value="${esc(p.legende)}" placeholder="Légende" data-legende="${ai}:${pi}">
             <button data-del-photo="${ai}:${pi}">Supprimer</button>
           </div>`).join("")}
@@ -338,7 +347,7 @@ function setSponsorLogo(url) {
   sponsorLogo = url || "";
   const img = $("#sponsor-logo-preview");
   img.hidden = !sponsorLogo;
-  if (sponsorLogo) img.src = sponsorLogo;
+  if (sponsorLogo) img.src = vue(sponsorLogo);
   $("#sponsor-logo-remove").hidden = !sponsorLogo;
 }
 function openSponsorForm(i = -1) {
@@ -390,7 +399,7 @@ sponsorForm.addEventListener("submit", async e => {
 function renderSponsorsAdmin() {
   $("#sponsors-admin").innerHTML = content.sponsors.length ? content.sponsors.map((s, i) => `
     <div class="item">
-      ${s.logo ? `<img src="${esc(s.logo)}" alt="" class="contain">` : '<span class="noimg"></span>'}
+      ${s.logo ? `<img src="${esc(vue(s.logo))}" alt="" class="contain">` : '<span class="noimg"></span>'}
       <div><h4>${esc(s.nom)}</h4><small>${esc(s.activite)}</small></div>
       <div class="item__actions">
         <button class="btn btn--outline btn--xs" data-sp-edit="${i}">Modifier</button>
@@ -415,7 +424,7 @@ function setMaillot(url) {
   content.maillot.image = url || "";
   const img = $("#maillot-preview");
   img.hidden = !url;
-  if (url) img.src = url;
+  if (url) img.src = vue(url);
   $("#maillot-remove").hidden = !url;
 }
 function renderMaillot() {
@@ -441,7 +450,7 @@ const membreHtml = (p = {}) => `
   <tr>
     <td class="membre-photo">
       <input type="hidden" data-b="photo" value="${esc(p.photo)}">
-      <img src="${esc(p.photo)}" alt=""${p.photo ? "" : " hidden"}>
+      <img src="${esc(vue(p.photo))}" alt=""${p.photo ? "" : " hidden"}>
       <label class="btn btn--outline btn--xs file-btn">${p.photo ? "Changer" : "Ajouter"}<input type="file" accept="image/*" data-photo-membre></label>
     </td>
     <td><input data-b="nom" value="${esc(p.nom)}" placeholder="Prénom Nom"></td>
@@ -465,7 +474,7 @@ $("#bureau-rows").addEventListener("change", async e => {
     const url = await uploadImage(input.files[0]);
     $("[data-b=photo]", td).value = url;
     const img = $("img", td);
-    img.src = url;
+    img.src = vue(url);
     img.hidden = false;
     toast("Photo prête, cliquez sur « Enregistrer »");
   } catch (ex) { toast("Échec de l'envoi : " + ex.message, true); }

@@ -254,7 +254,7 @@ const DATA = {
 };
 async function loadAdminContent() {
   try {
-    const res = await fetch("/api/content", { cache: "no-store" });
+    const res = await fetch("donnees/contenu.json", { cache: "no-cache" });
     if (!res.ok) return;
     const c = await res.json();
     if (Array.isArray(c.actualites)) DATA.actualites = c.actualites;
@@ -332,7 +332,7 @@ function albumVieDuClub() {
   const dejaLa = new Set(DATA.albums.flatMap(al => al.photos.map(p => p.src)));
   const sansEmoji = t => String(t).replace(/[\p{Extended_Pictographic}‍️]/gu, "").replace(/\s+/g, " ").trim();
   const photos = (DATA.actualites ? actusTriees() : [])
-    .filter(a => String(a.image || "").startsWith("/api/media") && !dejaLa.has(a.image))
+    .filter(a => /^(\/api\/media|images\/uploads\/)/.test(String(a.image || "")) && !dejaLa.has(a.image))
     .map(a => ({ src: a.image, legende: sansEmoji(a.titre) }));
   return photos.length ? [{ titre: "Vie du club", date: "Dernières photos", photos }] : [];
 }

@@ -1,6 +1,7 @@
-// GET  : contenu publié (lu par le site)
-// POST : enregistrement depuis l'espace admin (connexion obligatoire)
-import { readContent, writeContent } from "../lib/store.js";
+// POST : enregistrement depuis le site pilote (connexion obligatoire).
+// Le contenu est écrit dans le dépôt GitHub (donnees/contenu.json) ; le site le lit
+// comme un simple fichier, sans passer par le serveur ni par le stockage Vercel.
+import { ecrireFichier } from "../lib/github.js";
 import { isAuthorized } from "../lib/auth.js";
 
 const asArray = v => (Array.isArray(v) ? v : []);
@@ -10,10 +11,6 @@ const CHAMPS_CLUB = ["telephone", "email", "ville", "adresse", "facebook", "inst
 
 export default async function handler(req, res) {
   try {
-    if (req.method === "GET") {
-      res.setHeader("Cache-Control", "no-store");
-      return res.status(200).json((await readContent()) || {});
-    }
     if (req.method === "POST") {
       if (!(await isAuthorized(req))) return res.status(401).json({ error: "Session expirée, reconnectez-vous." });
       const b = req.body || {};
@@ -29,7 +26,8 @@ export default async function handler(req, res) {
         bureau: asArray(b.bureau).map(p => ({ nom: texte(p?.nom), role: texte(p?.role), telephone: texte(p?.telephone), photo: texte(p?.photo) })).filter(p => p.nom),
         modifie: new Date().toISOString(),
       };
-      await writeContent(content);
+      const json = JSON.stringify(content, null, 1);
+      await ecrireFichier("donnees/contenu.json", Buffer.from(json).toString("base64"), "Site pilote : mise à jour du contenu");
       return res.status(200).json({ ok: true });
     }
     res.status(405).json({ error: "Méthode non autorisée" });
