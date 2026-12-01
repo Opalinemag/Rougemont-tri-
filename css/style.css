@@ -582,3 +582,8 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .footer__logos img { width: 78px; height: 62px; object-fit: contain; background: var(--white); border-radius: 8px; padding: 6px; }
 .legal__logos { display: flex; gap: 18px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
 .legal__logos .legal__fftri { margin-top: 0; width: auto; height: 78px; }
+
+/* Formulaire de contact : champ à corriger, envoi de secours par e-mail */
+.form .is-invalid { border-color: var(--red) !important; box-shadow: 0 0 0 3px rgba(227, 19, 43, .15); }
+.form__secours { margin: 10px 0 6px; text-transform: none; }
+.form__status small { font-weight: 400; }

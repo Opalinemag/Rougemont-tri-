@@ -449,34 +449,58 @@ function contactForm() {
   if (!f) return;
   const status = $(".form__status", f);
   const btn = $("button[type=submit]", f);
-  const show = (msg, ok) => { status.hidden = false; status.className = "form__status " + (ok ? "is-ok" : "is-error"); status.textContent = msg; };
+  const show = (html, ok) => { status.hidden = false; status.className = "form__status " + (ok ? "is-ok" : "is-error"); status.innerHTML = html; };
+  // Champ en erreur : message précis, cadre rouge et curseur dans le champ
+  const erreur = (champ, msg) => {
+    f.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+    if (champ) { champ.classList.add("is-invalid"); champ.focus(); }
+    show(esc(msg), false);
+  };
+  f.addEventListener("input", e => e.target.classList?.remove("is-invalid"));
+
+  // Secours : mail déjà rédigé pour le club, envoyé depuis la messagerie du visiteur
+  const lienMail = d => {
+    const lignes = [
+      `Nom : ${d.nom}`, d.age && `Âge de l'enfant : ${d.age}`, d.telephone && `Téléphone : ${d.telephone}`,
+      d.email && `E-mail : ${d.email}`, `À recontacter : ${d.rappel}`, d.message && `\nMessage :\n${d.message}`,
+    ].filter(Boolean).join("\n");
+    return `mailto:${CLUB.email}?subject=${encodeURIComponent(`Demande depuis le site : ${d.objet} – ${d.nom}`)}&body=${encodeURIComponent(lignes)}`;
+  };
 
   f.addEventListener("submit", async e => {
     e.preventDefault();
     if (f._honey.value) return; // robot
-    if (!f.telephone.value.trim() && !f.email.value.trim()) {
-      show("Indiquez au moins un numéro de téléphone ou une adresse e-mail pour que le club puisse vous recontacter.", false);
-      return;
-    }
+    const d = {
+      nom: f.nom.value.trim(), age: f.age.value.trim(), telephone: f.telephone.value.trim(), email: f.email.value.trim(),
+      rappel: f.rappel.value, objet: f.objet.value, message: f.message.value.trim(),
+    };
+    if (!d.nom) return erreur(f.nom, "Indiquez votre nom et prénom.");
+    if (!d.telephone && !d.email) return erreur(f.telephone, "Indiquez au moins un numéro de téléphone ou une adresse e-mail, pour que le club puisse vous recontacter.");
+    if (d.telephone && d.telephone.replace(/\D/g, "").length < 10) return erreur(f.telephone, "Le numéro de téléphone semble incomplet : il faut 10 chiffres (ex : 06 12 34 56 78).");
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return erreur(f.email, "L'adresse e-mail semble incorrecte (ex : prenom.nom@gmail.com).");
+    if (d.rappel === "Par téléphone" && !d.telephone) return erreur(f.telephone, "Vous souhaitez être rappelé par téléphone : indiquez votre numéro.");
+    if (d.rappel === "Par e-mail" && !d.email) return erreur(f.email, "Vous souhaitez une réponse par e-mail : indiquez votre adresse e-mail.");
     btn.disabled = true;
     btn.textContent = "Envoi en cours…";
-    const rappel = f.rappel.value;
     try {
       const res = await fetch("/api/demande", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nom: f.nom.value, age: f.age.value, telephone: f.telephone.value, email: f.email.value,
-          rappel, objet: f.objet.value, message: f.message.value, _honey: f._honey.value,
-        }),
+        body: JSON.stringify({ ...d, _honey: f._honey.value }),
       });
       const json = await res.json().catch(() => ({}));
+      if (res.status === 400) return erreur(null, json.error || "Un champ est mal rempli.");
+      if (res.status === 429) return erreur(null, "Plusieurs demandes viennent d'être envoyées : réessayez dans quelques minutes.");
       if (!res.ok || !json.ok) throw new Error(json.error || res.status);
       f.reset();
-      show(`Merci ! Votre demande a bien été envoyée. Le club vous recontactera ${rappel.toLowerCase()} très rapidement.`, true);
+      show(`Merci ! Votre demande a bien été envoyée. Le club vous recontactera ${esc(d.rappel.toLowerCase())} très rapidement.`, true);
     } catch (err) {
-      console.warn("Envoi du formulaire impossible", err);
-      show(`L'envoi n'a pas fonctionné. Vous pouvez joindre le club directement au ${CLUB.telephone} ou à ${CLUB.email}.`, false);
+      // Le service d'enregistrement ne répond pas : la demande part par e-mail
+      console.warn("Enregistrement de la demande impossible", err);
+      show(`Votre demande n'a pas pu être enregistrée sur le site (service momentanément indisponible).<br>
+        <a class="btn btn--red btn--sm form__secours" href="${esc(lienMail(d))}">Envoyer ma demande par e-mail</a><br>
+        <small>Votre messagerie s'ouvre avec la demande déjà rédigée : cliquez simplement sur « Envoyer ».
+        Ou appelez le club au <a href="${telHref(CLUB.telephone)}">${esc(CLUB.telephone)}</a>.</small>`, false);
     } finally {
       btn.disabled = false;
       btn.textContent = "Envoyer la demande";
