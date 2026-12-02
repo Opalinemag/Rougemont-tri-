@@ -1,6 +1,22 @@
 {
  "actualites": [
   {
+   "date": "2026-11-11",
+   "titre": "📰 ROUGEMONT TRIATHLON À L'HONNEUR DANS L'EST RÉPUBLICAIN ! ❤️",
+   "categorie": "Journal",
+   "image": "images/uploads/1796198689547-92142d05.jpg",
+   "resume": "📰 Merci à L’Est Républicain pour ce bel article mettant en lumière la naissance de Rougemont Triathlon et de son École de Triathlon. Une aventure humaine et sportive qui débute grâce au soutien de nos partenaires, bénévoles, familles et de toute la commune !",
+   "texte": [
+    "Une belle façon de commencer notre aventure !",
+    "Un grand merci au journal L'Est Républicain – édition de Besançon pour ce bel article qui met en lumière la naissance de notre association sportive et de notre École de Triathlon à Rougemont. 🙏",
+    "Derrière cette création, il y a une envie : faire grandir le sport dans notre territoire, donner aux jeunes le goût du dépassement de soi, partager des valeurs humaines et proposer à chacun, petits et grands, de vivre une belle aventure sportive.",
+    "🚴‍♂️ 🏃‍♀️ Une école de triathlon pour les jeunes, une section adultes, des projets, des ambitions et surtout beaucoup d'enthousiasme !",
+    "Merci à la commune de Rougemont, à nos premiers partenaires, à nos bénévoles, à nos familles et à toutes celles et ceux qui croient en ce nouveau projet.",
+    "L'aventure ne fait que commencer… et nous sommes fiers de la faire grandir avec vous ! ❤️",
+    "ROUGEMONT TRIATHLON\nÉcole de Triathlon • Partage • Convivialité"
+   ]
+  },
+  {
    "date": "2026-11-12",
    "titre": "Une nouvelle infrastructure pour notre École de Triathlon !",
    "categorie": "Vie du club",
@@ -332,5 +348,5 @@
    "photo": ""
   }
  ],
- "modifie": "2026-12-01T13:37:04.482Z"
+ "modifie": "2026-12-02T08:04:55.009Z"
 }
