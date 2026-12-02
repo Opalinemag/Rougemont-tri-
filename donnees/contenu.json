@@ -376,6 +376,13 @@
    "description": "",
    "site": "https://www.facebook.com/larecycleriedesforges25",
    "logo": "images/uploads/1796216666269-47eed5c0.jpg"
+  },
+  {
+   "nom": "La Ressourcerie Baume les Dames",
+   "activite": "",
+   "description": "",
+   "site": "",
+   "logo": "images/uploads/1796216716605-6ec327a2.png"
   }
  ],
  "maillot": {
@@ -416,5 +423,5 @@
    "photo": ""
   }
  ],
- "modifie": "2026-12-02T13:04:43.833Z"
+ "modifie": "2026-12-02T13:05:36.084Z"
 }
