@@ -355,6 +355,13 @@
    "description": "Association cycliste qui assure la conception et le suivi technique du site internet du club.",
    "site": "https://team-gt-cycling.vercel.app/",
    "logo": "images/sponsors/team-gt-cycling.svg"
+  },
+  {
+   "nom": "Communauté de Communes des 2 Vallées Vertes",
+   "activite": "",
+   "description": "",
+   "site": "",
+   "logo": "images/uploads/1796216163300-93281ce7.jpg"
   }
  ],
  "maillot": {
@@ -395,5 +402,5 @@
    "photo": ""
   }
  ],
- "modifie": "2026-12-02T12:55:06.087Z"
+ "modifie": "2026-12-02T12:56:07.010Z"
 }
