@@ -369,6 +369,13 @@
    "description": "",
    "site": "",
    "logo": "images/uploads/1796216183686-22fe4acb.png"
+  },
+  {
+   "nom": "La Recyclerie des Forges",
+   "activite": "Atelier de Cycles et chantier d'insertion",
+   "description": "",
+   "site": "https://www.facebook.com/larecycleriedesforges25",
+   "logo": "images/uploads/1796216666269-47eed5c0.jpg"
   }
  ],
  "maillot": {
@@ -409,5 +416,5 @@
    "photo": ""
   }
  ],
- "modifie": "2026-12-02T13:03:32.450Z"
+ "modifie": "2026-12-02T13:04:43.833Z"
 }
