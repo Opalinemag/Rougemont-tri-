@@ -383,6 +383,13 @@
    "description": "",
    "site": "",
    "logo": "images/uploads/1796216716605-6ec327a2.png"
+  },
+  {
+   "nom": "ITESYA",
+   "activite": "spécialiste du génie électrique et de l'automatisme industriel",
+   "description": "",
+   "site": "https://itesya.fr/index",
+   "logo": "images/uploads/1796216767488-6e6cf144.png"
   }
  ],
  "maillot": {
@@ -423,5 +430,5 @@
    "photo": ""
   }
  ],
- "modifie": "2026-12-02T13:05:36.084Z"
+ "modifie": "2026-12-02T13:06:11.443Z"
 }
