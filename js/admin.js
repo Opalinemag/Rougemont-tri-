@@ -5,6 +5,20 @@ if (location.hostname === "rougemont-tri.vercel.app") {
   location.replace("https://rougemont-triathlon.vercel.app" + location.pathname + location.search + location.hash);
 }
 
+// Adresse officielle du club. Tant que le nom de domaine n'est pas réglé chez OVH, rien ne
+// change. Dès que www.rougemont-triathlon.fr sert le site (on le vérifie en y chargeant le
+// logo du club, 600 × 496 px), l'adresse en vercel.app y renvoie automatiquement.
+const ADRESSE_OFFICIELLE = "https://www.rougemont-triathlon.fr";
+if (location.hostname === "rougemont-triathlon.vercel.app") {
+  const essai = new Image();
+  essai.onload = () => {
+    if (essai.naturalWidth === 600 && essai.naturalHeight === 496) {
+      location.replace(ADRESSE_OFFICIELLE + location.pathname + location.search + location.hash);
+    }
+  };
+  essai.src = ADRESSE_OFFICIELLE + "/images/logo.png?v=" + Math.floor(Date.now() / 3600000);
+}
+
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];

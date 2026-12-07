@@ -6,6 +6,20 @@ if (location.hostname === "rougemont-tri.vercel.app") {
   location.replace("https://rougemont-triathlon.vercel.app" + location.pathname + location.search + location.hash);
 }
 
+// Adresse officielle du club. Tant que le nom de domaine n'est pas réglé chez OVH, rien ne
+// change. Dès que www.rougemont-triathlon.fr sert le site (on le vérifie en y chargeant le
+// logo du club, 600 × 496 px), l'adresse en vercel.app y renvoie automatiquement.
+const ADRESSE_OFFICIELLE = "https://www.rougemont-triathlon.fr";
+if (location.hostname === "rougemont-triathlon.vercel.app") {
+  const essai = new Image();
+  essai.onload = () => {
+    if (essai.naturalWidth === 600 && essai.naturalHeight === 496) {
+      location.replace(ADRESSE_OFFICIELLE + location.pathname + location.search + location.hash);
+    }
+  };
+  essai.src = ADRESSE_OFFICIELLE + "/images/logo.png?v=" + Math.floor(Date.now() / 3600000);
+}
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -51,6 +65,14 @@ const PAGES_PIED = [
   ["contact.html", "Contact"],
 ];
 const pageDe = href => href.split("#")[0].replace(".html", "");
+
+// Sur le nom de domaine du club, chaque page indique son adresse officielle (référencement)
+if (location.hostname.endsWith("rougemont-triathlon.fr") && !document.querySelector('link[rel="canonical"]')) {
+  const lien = document.createElement("link");
+  lien.rel = "canonical";
+  lien.href = ADRESSE_OFFICIELLE + (location.pathname === "/index.html" ? "/" : location.pathname);
+  document.head.appendChild(lien);
+}
 
 function renderLayout() {
   const page = document.body.dataset.page;
