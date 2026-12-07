@@ -361,12 +361,14 @@ function renderPhotos() {
 }
 
 /* ---------- Sponsors ---------- */
-// Planches des tenues (garçon et fille) affichées sous la trifonction 3D
+// Planches des tenues du club (face et dos) affichées sous la trifonction 3D
 const TENUES = [
-  { src: "images/tenues/tenues-garcon-fille.webp", titre: "Maillots et trifonctions, garçon et fille" },
-  { src: "images/tenues/maillot-garcon.webp", titre: "Maillot garçon : face, dos et côtés" },
-  { src: "images/tenues/maillot-fille.webp", titre: "Maillot fille : face, dos et côtés" },
-  { src: "images/tenues/trifonctions.webp", titre: "Trifonctions sans manches, garçon et fille" },
+  { src: "images/tenues/trifonction-enfant.webp", titre: "Trifonction enfant sans manches (réf. 2378)" },
+  { src: "images/tenues/trifonction-femme.webp", titre: "Trifonction femme sans manches (réf. 2317)" },
+  { src: "images/tenues/trifonction-manches.webp", titre: "Trifonction à manches (réf. 2795)" },
+  { src: "images/tenues/tenue-cycliste.webp", titre: "Tenue cycliste : maillot et cuissard" },
+  { src: "images/tenues/maillot-manches-longues.webp", titre: "Maillot manches longues demi-saison (réf. 2165)" },
+  { src: "images/tenues/gilet.webp", titre: "Gilet sans manches, 3 poches arrière (réf. 1705)" },
 ];
 function renderSponsors() {
   const sponsors = (DATA.sponsors || []).filter(s => s && (s.nom || s.logo));
@@ -411,14 +413,14 @@ function renderSponsors() {
     maillot.innerHTML = `
       <div class="prose">
         <span class="kicker">La tenue officielle</span>
-        <h2>Le maillot du club</h2>
+        <h2>Les tenues du club</h2>
         <p>${esc(m.texte) || "Le maillot officiel du Rougemont Triathlon est en préparation, aux couleurs du club et de nos partenaires. Il sera dévoilé ici très prochainement."}</p>
       </div>
       <figure class="maillot">
         ${typeof THREE !== "undefined" ? `
           <div class="variantes" role="group" aria-label="Choisir la trifonction">
-            <button type="button" class="variante is-active" data-variante="garcon">Trifonction garçon</button>
-            <button type="button" class="variante" data-variante="fille">Trifonction fille</button>
+            <button type="button" class="variante is-active" data-variante="enfant">Trifonction enfant</button>
+            <button type="button" class="variante" data-variante="femme">Trifonction femme</button>
           </div>
           <div class="trifonction-3d" data-trifonction-3d aria-label="Trifonction du club en 3D"></div>
           <figcaption>La trifonction officielle du club, en 3D.</figcaption>`

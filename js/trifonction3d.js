@@ -1,22 +1,22 @@
 /* Trifonction du club en 3D, présentée en « mannequin invisible » : seule la tenue
    est visible, avec le volume d'un corps.
-   - Les vues de face et de dos sont découpées dans images/tenues/trifonctions.webp
-     (version garçon ou fille) et détourées (fond blanc retiré).
+   - Les vues de face et de dos sont découpées dans la planche de la trifonction
+     (enfant ou femme) et détourées (fond blanc retiré).
    - La forme est calculée à partir du contour de la trifonction : à chaque hauteur,
      une section arrondie (torse) ou deux (jambes).
    - Le motif est projeté de face sur l'avant et de dos sur l'arrière ; les flancs
      sont raccordés avec la couleur commune aux deux vues, pour ne voir aucune couture. */
-window.initTrifonction3D = function (variante = "garcon") {
+window.initTrifonction3D = function (variante = "enfant") {
   const host = document.querySelector("[data-trifonction-3d]");
   if (!host || typeof THREE === "undefined") return;
   if (host._detruire) host._detruire(); // on remplace la version affichée
   host.classList.remove("is-ready");
 
-  const SRC = "images/tenues/trifonctions.webp";
-  // Zones (x, y, largeur, hauteur) de chaque vue dans la planche des trifonctions
-  const ZONES = variante === "fille"
-    ? { face: [815, 128, 305, 668], dos: [1128, 120, 290, 676] }
-    : { face: [60, 116, 310, 680], dos: [420, 84, 330, 712] };
+  // Planche de la trifonction choisie, et zones (x, y, largeur, hauteur) des vues face et dos
+  const SRC = variante === "femme" ? "images/tenues/trifonction-femme.webp" : "images/tenues/trifonction-enfant.webp";
+  const ZONES = variante === "femme"
+    ? { face: [198, 0, 526, 1010], dos: [805, 0, 532, 1010] }
+    : { face: [195, 0, 530, 1010], dos: [803, 0, 534, 1010] };
   const W = 512, H = 1024;
 
   /* ---------- Découpe et détourage d'une vue ---------- */
@@ -72,6 +72,26 @@ window.initTrifonction3D = function (variante = "garcon") {
 
     // Analyse ligne par ligne : segments opaques (1 = torse, 2 = jambes)
     const od = octx.getImageData(0, 0, W, H), op = od.data;
+    // Grande ouverture dans la tenue (dos ouvert de la trifonction femme) : une zone blanche
+    // fermée de plus de 3 % de l'image devient un vrai trou, au lieu d'une tache blanche.
+    {
+      const blanc = p => op[p * 4 + 3] > 128 && Math.min(op[p * 4], op[p * 4 + 1], op[p * 4 + 2]) > 235;
+      const vu2 = new Uint8Array(W * H);
+      for (let depart = 0; depart < W * H; depart++) {
+        if (vu2[depart] || !blanc(depart)) continue;
+        const zone = [], pile2 = [depart];
+        vu2[depart] = 1;
+        while (pile2.length) {
+          const p = pile2.pop();
+          zone.push(p);
+          const x = p % W;
+          for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
+            if (q >= 0 && q < W * H && !vu2[q] && blanc(q)) { vu2[q] = 1; pile2.push(q); }
+          }
+        }
+        if (zone.length > W * H * 0.03) for (const p of zone) op[p * 4 + 3] = 0;
+      }
+    }
     const rows = [];
     for (let y = 0; y < H; y++) {
       const segs = [];
@@ -328,7 +348,7 @@ window.initTrifonction3D = function (variante = "garcon") {
 
     /* Torse : de l'encolure à la fourche, avec les volumes d'un vrai corps */
     const torse = profil(top, fourche, y => (fr[y].length ? outer(fr[y]) : null));
-    const poitrine = variante === "fille" ? 0.1 : 0.07;
+    const poitrine = variante === "femme" ? 0.1 : 0.06;
     const tAisselle = Math.max(0.12, (ligneAisselle(fr) - top) / Math.max(1, fourche - top));
     const profTorse = (y, hw) => {
       const t = (y - top) / Math.max(1, fourche - top);           // 0 = épaules, 1 = entrejambe

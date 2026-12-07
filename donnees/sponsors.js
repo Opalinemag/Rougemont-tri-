@@ -36,6 +36,6 @@ const SPONSORS = [
 ];
 
 const MAILLOT = {
-  image: "images/tenues/tenues-garcon-fille.webp",
-  texte: "Les tenues officielles du club, en version garçon (bleu et rouge) et fille (bleu et rose) : maillot et trifonction sans manches, aux couleurs de Rougemont et de nos partenaires.",
+  image: "images/tenues/trifonction-enfant.webp",
+  texte: "Les tenues officielles du club : trifonctions, tenue cycliste, maillot manches longues et gilet, aux couleurs de Rougemont Triathlon.",
 };
