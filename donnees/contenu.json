@@ -419,6 +419,13 @@
    "description": "",
    "site": "https://www.creditmutuel.fr/fr/associations.html",
    "logo": "images/uploads/1796216983204-2d45280b.png"
+  },
+  {
+   "nom": "Rucher Myel An Nou",
+   "activite": "Apiculteur",
+   "description": "Apiculteur local engagé, il soutient le développement de notre école de triathlon et l’épanouissement sportif de nos jeunes athlètes.",
+   "site": "https://ruchermyelannou.com/",
+   "logo": "images/uploads/1797102146551-4589a73f.jpg"
   }
  ],
  "maillot": {
@@ -459,5 +466,5 @@
    "photo": "images/uploads/1796465635647-558874c2.jpg"
   }
  ],
- "modifie": "2026-12-09T09:36:00.865Z"
+ "modifie": "2026-12-12T19:05:48.833Z"
 }
