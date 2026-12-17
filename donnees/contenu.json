@@ -1,6 +1,27 @@
 {
  "actualites": [
   {
+   "date": "2026-12-17",
+   "titre": "🏊🏃‍♂️🚴‍♂️ Les Tritons se jettent à l’eau… sans piscine !",
+   "categorie": "Entrainement",
+   "image": "images/uploads/1797505453464-5b01a372.jpg",
+   "resume": "Le mercredi 16 décembre 2026, nos petits Tritons ont participé à leur premier Triathlon Indoor de Noël, une expérience sportive ludique et innovante. Seulement deux mois après leurs débuts, quelle belle évolution !",
+   "texte": [
+    "À Rougemont Triathlon, l’absence de piscine n’est pas un obstacle à la découverte du triathlon ! À l’occasion de leur premier Triathlon Indoor de Noël, nos petits Tritons se sont transformés en véritables grenouilles, dans une ambiance festive et conviviale.",
+    "Au programme de cette séance originale organisée dans la salle Rolland Delece à Rougemont :",
+    "🏊 Natation fictive avec bonnet et lunettes de nage.",
+    "🚴 Découverte du vélo sur home trainer.",
+    "🏃 Course à pied en salle.",
+    "🔄 Apprentissage des transitions et des règles du triathlon.",
+    "Au-delà de la découverte des trois disciplines, cette approche pédagogique et ludique permet aux enfants de développer leur réflexion, leur rapidité, leurs réflexes, leur coordination, leur motricité et leur autonomie.",
+    "Quelle évolution en seulement deux mois ! L’enthousiasme, la progression et l’envie d’apprendre de nos jeunes sportifs témoignent du chemin parcouru depuis leurs premiers entraînements.",
+    "Notre école de triathlon place le plaisir, l’apprentissage, la confiance en soi et l’épanouissement de chaque enfant au cœur de son projet pédagogique, sans pression de résultat ni de classement.",
+    "Bravo à nos petites grenouilles pour leur engagement et leurs magnifiques progrès !",
+    "Vous souhaitez faire découvrir les sports enchaînés à votre enfant ? Rejoignez l’aventure Rougemont Triathlon !",
+    "🔴🔵 Rougemont Triathlon – Les petits d’aujourd’hui, les champions de demain !"
+   ]
+  },
+  {
    "date": "2026-12-02",
    "titre": "🚴🏃 Une première réussie : découverte du duathlon sur home trainer ! 👏",
    "categorie": "Entrainement",
@@ -466,5 +487,5 @@
    "photo": "images/uploads/1796465635647-558874c2.jpg"
   }
  ],
- "modifie": "2026-12-12T19:05:48.833Z"
+ "modifie": "2026-12-17T11:04:19.695Z"
 }
